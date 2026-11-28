@@ -9,7 +9,7 @@ Drones can photograph a search area in minutes, but finding a tiny person in hun
 | Step | Where | Link |
 |---|---|---|
 | Train VisDrone model | Colab | |
-| Train HERIDAL model | Colab | |
+| Train HERIDAL model | Colab | [Notebook](https://github.com/JosephKim05/aerial-person-detection) |
 | Run detection | My laptop | |
 
 ## Step 1: Plain YOLO (`detect.py`)
@@ -64,36 +64,25 @@ result.export_visuals(export_dir="outputs/", file_name="sahi_s_test4_192_020")
 ```
 
 
-## Step 3: Scale-aware detection (`detect_map.py`)
+## Step 3: Training on top-down SAR photos (HERIDAL)
 
-## Step 4: Results
+Ran in Google Colab on a free T4 GPU. [Notebook and README](https://github.com/JosephKim05/aerial-person-detection)
 
-### Development images (tuned on these)
+VisDrone is mostly street-level and urban. Real SAR photos are shot straight down over wilderness, so I fine-tuned on **HERIDAL**: 1,647 drone photos (4000×3000) taken from 40–65 m, with people labeled (Božić-Štulić et al., 2019).
 
-### Fair test (settings locked before running)
+- **Tiling:** people are only ~30–60 px wide, and shrinking a 4000 px photo to 640 px would erase them. So each photo is cut into 640 px tiles at full resolution, with 160 px of overlap. I kept 10% of the empty tiles so the model also learns "no person."
+- **Split:** HERIDAL's own test photos were held out. 10% of the training photos became a validation set.
+- **Training:** YOLOv8s, starting from COCO weights, for 40 epochs (early stopping, patience 10) at 640 px.
 
-## Step 5: Training on top-down SAR photos (HERIDAL)
-## Step 5: Training on top-down SAR photos (HERIDAL)
+### Results on the held-out test set
 
-Ran in Google Colab on a free T4 GPU. [Notebook link]
+| Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|
+| 0.919 | 0.863 | 0.926 | 0.606 |
 
-### Cell 1: Setup
-```python
-paste cell 1
-```
-Explain here.
-
-### Cell 2: Download HERIDAL
-### Cell 3: Convert labels and cut tiles
-### Cell 4: Train
-### Cell 5: Test on unseen photos
-
-## Lessons learned
-
-## Limits
-
-## How AI helped
-
-## Credits
+Test set: 101 photos → 892 tiles, 564 labeled people. Scores are per tile, not per full photo. See [Limits](../limits.md).
 
 ## Code
+
+- Person detector (HERIDAL): [aerial-person-detection](https://github.com/JosephKim05/aerial-person-detection)
+- Search planner: [sar-search-planner](https://github.com/JosephKim05/sar-search-planner)
